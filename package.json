@@ -1,0 +1,23 @@
+{
+  "name": "sistema-novedades",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Un sistema que trabaja sin ti: recoge las novedades de tus fuentes, Claude las filtra con tus criterios y te avisa al móvil.",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/cli/servidor.ts",
+    "ahora": "node --env-file-if-exists=.env src/cli/ejecutar.ts",
+    "estado": "node --env-file-if-exists=.env src/cli/estado.ts",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.2.5",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "^24.9.1",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,17 @@
+# Deja el sistema encendido en el servidor: arranca solo al encender y se reinicia si se cae.
+# Se instala en /etc/systemd/system/ (lo hace Claude siguiendo EMPIEZA-AQUI.md).
+[Unit]
+Description=Sistema de novedades (rutinas y webhooks)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sistema
+WorkingDirectory=/home/sistema/sistema-novedades
+ExecStart=/usr/bin/node --env-file-if-exists=.env src/cli/servidor.ts
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
