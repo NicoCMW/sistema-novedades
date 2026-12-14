@@ -14,7 +14,7 @@ export type Schedule = {
 };
 
 const ajustesNovedades = z.object({
-  HORA_NOVEDADES: z.coerce.number().int().min(0).max(23).default(8),
+  HORA_NOVEDADES: z.string().trim().regex(/^([01]?\d|2[0-3])(:[0-5]\d)?$/, 'Pon la hora como 8 o como 7:30').default('8'),
   ZONA_HORARIA: z.string().refine(zonaValida, 'Zona horaria desconocida').default('Europe/Madrid'),
 });
 
@@ -24,8 +24,9 @@ export const schedules: readonly Schedule[] = [
     workflow: recogerNovedades,
     configurar(env) {
       const { HORA_NOVEDADES, ZONA_HORARIA } = ajustesNovedades.parse(env);
+      const [hora, minuto = '0'] = HORA_NOVEDADES.split(':');
       return {
-        cron: `0 ${HORA_NOVEDADES} * * *`,
+        cron: `${Number(minuto)} ${Number(hora)} * * *`,
         zona: ZONA_HORARIA,
         input: ahora => {
           const dia = diaLocal(ahora, ZONA_HORARIA);

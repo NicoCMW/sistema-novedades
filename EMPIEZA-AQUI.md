@@ -41,7 +41,7 @@ El filtro usa Claude con el plan de la persona, sin factura aparte.
 
 Copia `.env.example` a `.env` y rellénalo:
 
-- **Pregúntale** a qué hora quiere el aviso (`HORA_NOVEDADES`) y en qué zona horaria vive (`ZONA_HORARIA`, por ejemplo `Europe/Madrid`).
+- **Pregúntale** a qué hora quiere el aviso (`HORA_NOVEDADES`, como `8` o `7:30`) y en qué zona horaria vive (`ZONA_HORARIA`, por ejemplo `Europe/Madrid`).
 - `NTFY_TEMA`: invéntate un nombre largo y difícil de adivinar (por ejemplo, `novedades-` y 16 letras al azar). Pídele que instale la app **ntfy** en el móvil y se suscriba a ese tema. Es por donde le llegan los avisos.
 - `WEBHOOK_SECRETO`: genera una clave al azar (`openssl rand -hex 24`).
 - Deja `HTTP_HOST=127.0.0.1`. Desde fuera se llega por Caddy (paso 8).
