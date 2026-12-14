@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Un sistema que trabaja sin ti: recoge las novedades de tus fuentes, Claude las filtra con tus criterios y te avisa al móvil.",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "start": "node --env-file-if-exists=.env src/cli/servidor.ts",
     "ahora": "node --env-file-if-exists=.env src/cli/ejecutar.ts",
@@ -13,6 +15,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "fast-xml-parser": "^5.2.5",
     "zod": "^4.1.12"
   },

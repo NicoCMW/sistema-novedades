@@ -10,7 +10,7 @@ import { sistemaDePrueba } from './ayuda.ts';
 test('el webhook guardar-enlace pide la clave, guarda el enlace y lo filtra', async () => {
   const { sistema } = await sistemaDePrueba({ leidas: {} });
   const motor = crearMotor({ workflows, sistema, reintentos: { veces: 1, esperaMs: 1 }, log: () => {} });
-  const servidor = crearServidorHttp(motor, { env: { WEBHOOK_SECRETO: 'clave' }, zona: sistema.zona, log: () => {} });
+  const servidor = crearServidorHttp(motor, sistema, { env: { WEBHOOK_SECRETO: 'clave' }, log: () => {} });
   await new Promise<void>(listo => servidor.listen(0, '127.0.0.1', listo));
   const base = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`;
   const enviar = (clave: string) => fetch(`${base}/webhooks/guardar-enlace`, {

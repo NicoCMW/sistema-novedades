@@ -1,0 +1,5 @@
+# Caddy pone el HTTPS (con certificado gratis de Let's Encrypt) y pasa las peticiones al sistema.
+# Cambia tu-dominio por la dirección de tu servidor y cópialo a /etc/caddy/Caddyfile (lo hace Claude siguiendo EMPIEZA-AQUI.md).
+tu-dominio {
+	reverse_proxy 127.0.0.1:3000
+}

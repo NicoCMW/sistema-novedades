@@ -103,3 +103,26 @@ export async function escribirResumen(datos: string, dia: string): Promise<{ rut
 function archivo(datos: string) {
   return join(datos, 'novedades.json');
 }
+
+/** Añade una fuente al final de config/fuentes.md. */
+export async function anadirFuente(raiz: string, fuente: Fuente): Promise<void> {
+  const ruta = join(raiz, 'config', 'fuentes.md');
+  const texto = await readFile(ruta, 'utf8');
+  if ((await leerFuentes(raiz)).some(guardada => guardada.url === fuente.url)) return;
+  await writeFile(ruta, `${texto.trimEnd()}\n- ${fuente.nombre.replace(/:/g, ' ')}: ${fuente.url}\n`);
+}
+
+/** Quita de config/fuentes.md la línea con ese enlace. Devuelve si estaba. */
+export async function quitarFuente(raiz: string, url: string): Promise<boolean> {
+  const ruta = join(raiz, 'config', 'fuentes.md');
+  const lineas = (await readFile(ruta, 'utf8')).split('\n');
+  const quedan = lineas.filter(linea => !(/^\s*[-*]\s+/.test(linea) && linea.trim().endsWith(url.trim())));
+  if (quedan.length === lineas.length) return false;
+  await writeFile(ruta, quedan.join('\n'));
+  return true;
+}
+
+export async function escribirCriterios(raiz: string, texto: string): Promise<void> {
+  if (!texto.trim()) throw new Error('Los criterios no pueden quedar vacíos');
+  await writeFile(join(raiz, 'config', 'criterios.md'), `${texto.trim()}\n`);
+}

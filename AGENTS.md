@@ -8,10 +8,12 @@ Es un sistema que trabaja sin su dueño. Cada mañana recoge las novedades de su
 
 ```
 ENTRADAS                      EL SISTEMA (este servidor)                  TÚ
-rutinas  (src/schedules/)  →  workflows (src/workflows/)               →  datos/resumenes/
-webhooks (src/webhooks/)   →    usan modules/ e integrations/             y el aviso al móvil
+rutinas  (src/schedules/)  →  workflows (src/workflows/)               →  el aviso al móvil
+webhooks (src/webhooks/)   →    usan modules/ e integrations/          ←→ Claude, por el MCP (src/http/mcp.ts)
                               y dejan todo en datos/
 ```
+
+Hay dos Claude. El de dentro del servidor trabaja sin la persona: filtra cada mañana (`src/integrations/claude/`). El de fuera es el Claude normal de la persona (web, escritorio o móvil): habla con el sistema por el MCP para ver las novedades, buscarlas o cambiar fuentes y criterios.
 
 | Carpeta | Qué hay |
 | --- | --- |
@@ -22,8 +24,10 @@ webhooks (src/webhooks/)   →    usan modules/ e integrations/             y el
 | `src/modules/` | Las reglas y los datos de cada tema. `novedades/` guarda, deduplica y resume. |
 | `src/integrations/` | Lo de fuera: `fuentes/` (feeds), `claude/` (la IA que filtra), `aviso/` (el móvil). Si un día se cambia de IA, se cambia `claude/` y nada más. |
 | `src/runtime/` | El motor: ejecuta los workflows de uno en uno, apunta cada ejecución y reintenta lo que habla con fuera. |
-| `src/http/` y `src/cli/` | El servidor (webhooks y `/salud`) y los comandos `npm start`, `npm run ahora` y `npm run estado`. |
-| `datos/` | Lo que escribe el sistema. Son de la persona: `novedades.json`, `resumenes/AAAA-MM-DD.md` y `ejecuciones/`. No va a GitHub. |
+| `src/http/` | El servidor: `/salud`, los webhooks, el MCP (`mcp.ts`, con sus herramientas) y su OAuth (`oauth.ts`). |
+| `src/modules/mcp-oauth/` | Las conexiones autorizadas al MCP. Solo guarda huellas de los tokens. |
+| `src/cli/` | Los comandos `npm start`, `npm run ahora` y `npm run estado`. |
+| `datos/` | Lo que escribe el sistema. Son de la persona: `novedades.json`, `resumenes/AAAA-MM-DD.md`, `ejecuciones/` y `oauth.json`. No va a GitHub. |
 | `tests/` | Las pruebas. Usan una web, un Claude y un móvil de mentira. |
 
 ## Reglas
@@ -47,6 +51,8 @@ webhooks (src/webhooks/)   →    usan modules/ e integrations/             y el
 2. Apúntalo en `src/webhooks/registry.ts` con su `ruta`, su `verificar` (Stripe, por ejemplo, firma cada aviso y esa firma es la que se comprueba) y un eventId sacado del propio aviso, para que si llega dos veces no se procese dos veces.
 3. Para que una aplicación de fuera llegue al webhook hace falta un dominio con HTTPS delante (Caddy lo pone solo). Mientras no lo haya, el servidor solo escucha dentro de la máquina (`HTTP_HOST=127.0.0.1`).
 
+**Una herramienta nueva en el MCP** (algo más que la persona pueda pedir desde Claude): se añade en `src/http/mcp.ts` con `registerTool`, llamando a una operación de `src/modules/`, nunca escribiendo archivos desde ahí. Marca si solo lee (`soloLectura`) o cambia algo (`escritura`). Nada que envíe, publique o cobre sin una confirmación de la persona.
+
 **Una integración nueva** (otra aplicación): va en `src/integrations/<nombre>/`, con un tipo que diga qué hace (como `FiltroIA` o `Aviso`), y se monta en `src/cli/sistema.ts`.
 
 ## Comprobar
@@ -59,7 +65,7 @@ npm test
 npm run ahora
 ```
 
-`npm run ahora` lanza la rutina entera de verdad. `npm run estado` enseña qué se ha ejecutado y a qué hora. En el servidor, `systemctl status sistema-novedades` dice si está encendido y `journalctl -u sistema-novedades -n 50` enseña lo último que ha hecho.
+`npm test` incluye una conexión al MCP hecha igual que la hace Claude (registro, página de la clave, token y herramientas). `npm run ahora` lanza la rutina entera de verdad. `npm run estado` enseña qué se ha ejecutado y a qué hora. En el servidor, `systemctl status sistema-novedades` dice si está encendido y `journalctl -u sistema-novedades -n 50` enseña lo último que ha hecho.
 
 ## Cómo se construyó
 

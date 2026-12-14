@@ -44,7 +44,7 @@ Copia `.env.example` a `.env` y rellénalo:
 - **Pregúntale** a qué hora quiere el aviso (`HORA_NOVEDADES`) y en qué zona horaria vive (`ZONA_HORARIA`, por ejemplo `Europe/Madrid`).
 - `NTFY_TEMA`: invéntate un nombre largo y difícil de adivinar (por ejemplo, `novedades-` y 16 letras al azar). Pídele que instale la app **ntfy** en el móvil y se suscriba a ese tema. Es por donde le llegan los avisos.
 - `WEBHOOK_SECRETO`: genera una clave al azar (`openssl rand -hex 24`).
-- Deja `HTTP_HOST=127.0.0.1`.
+- Deja `HTTP_HOST=127.0.0.1`. Desde fuera se llega por Caddy (paso 8).
 
 Al terminar, `chmod 600 .env` y que el dueño sea `sistema`.
 
@@ -74,11 +74,31 @@ systemctl status sistema-novedades
 
 En el registro (`journalctl -u sistema-novedades -n 20`) tiene que salir la hora de la rutina.
 
-## 8. Despedida
+## 8. Hablar con el sistema desde Claude (MCP)
+
+Para que la persona hable con sus novedades desde Claude normal (web, escritorio o móvil), el MCP necesita una dirección con HTTPS.
+
+1. **La dirección.** **Pregúntale** si tiene un dominio propio. Si lo tiene, que cree un registro A apuntando a la IP del servidor. Si no, usa el nombre que Hostinger da al servidor (`srv….hstgr.cloud`, sale en su panel y en `hostname -f`) siempre que `getent hosts <nombre>` devuelva la IP del servidor. Si tampoco, usa `<ip-con-guiones>.sslip.io` (por ejemplo `82-25-1-7.sslip.io`).
+2. **Caddy**, que pone el HTTPS solo:
+
+```bash
+apt-get install -y debian-keyring debian-archive-keyring apt-transport-https curl gnupg
+curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' > /etc/apt/sources.list.d/caddy-stable.list
+apt-get update && apt-get install -y caddy
+```
+
+   Copia `deploy/Caddyfile` a `/etc/caddy/Caddyfile` con su dirección en lugar de `tu-dominio` y `systemctl reload caddy`. Si hay cortafuegos (`ufw status`), abre los puertos 80 y 443.
+3. **En `.env`:** `MCP_URL_PUBLICA=https://<su dirección>` y `MCP_CLAVE` con una clave al azar (`openssl rand -base64 18`). Dásela a la persona y dile que la guarde en su gestor de contraseñas: la escribirá una vez, al conectar Claude. Después `systemctl restart sistema-novedades`.
+4. **Comprueba** que `curl https://<su dirección>/salud` devuelve `"mcp":true`.
+5. **Que conecte Claude.** Guíala: en Claude, Ajustes, Conectores, Añadir conector personalizado, nombre "Mis novedades" y URL `https://<su dirección>/mcp`. Al conectar se abre una página de su servidor: escribe la clave y pulsa Autorizar.
+6. Que lo pruebe en un chat nuevo: "qué novedades tengo hoy".
+
+## 9. Despedida
 
 Cuéntale en cuatro líneas:
 
 1. Qué hará el sistema cada día y a qué hora le llegará el aviso.
 2. Que su ordenador puede estar apagado.
-3. Cómo pedirte cambios: "añade esta fuente", "filtra más", "qué ha hecho esta noche?".
+3. Que desde Claude, con el conector, puede ver sus novedades, buscarlas y cambiar sus fuentes y sus criterios hablando normal.
 4. Que para añadir otra pieza a su negocio se sigue la misma forma, y que las reglas están en `AGENTS.md`.
