@@ -148,11 +148,11 @@ ${cuerpo}</html>`);
   return true;
 }
 
-function escapar(texto: string) {
+export function escapar(texto: string) {
   return texto.replace(/[&<>"']/g, caracter => `&#${caracter.charCodeAt(0)};`);
 }
 
-async function leerTexto(peticion: IncomingMessage) {
+export async function leerTexto(peticion: IncomingMessage) {
   let cuerpo = '';
   for await (const trozo of peticion) {
     cuerpo += trozo;

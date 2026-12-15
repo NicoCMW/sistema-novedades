@@ -24,7 +24,7 @@ Hay dos Claude. El de dentro del servidor trabaja sin la persona: filtra cada ma
 | `src/modules/` | Las reglas y los datos de cada tema. `novedades/` guarda, deduplica y resume. |
 | `src/integrations/` | Lo de fuera: `fuentes/` (feeds), `claude/` (la IA que filtra), `aviso/` (el móvil). Si un día se cambia de IA, se cambia `claude/` y nada más. |
 | `src/runtime/` | El motor: ejecuta los workflows de uno en uno, apunta cada ejecución y reintenta lo que habla con fuera. |
-| `src/http/` | El servidor: `/salud`, los webhooks, el MCP (`mcp.ts`, con sus herramientas) y su OAuth (`oauth.ts`). |
+| `src/http/` | El servidor: `/salud`, los webhooks, el MCP (`mcp.ts`, con sus herramientas), su OAuth (`oauth.ts`) y el panel (`panel.ts`), una página para ver novedades, fuentes y criterios en el navegador. El panel solo enseña: los cambios se piden a Claude por el MCP. |
 | `src/modules/mcp-oauth/` | Las conexiones autorizadas al MCP. Solo guarda huellas de los tokens. |
 | `src/cli/` | Los comandos `npm start`, `npm run ahora` y `npm run estado`. |
 | `datos/` | Lo que escribe el sistema. Son de la persona: `novedades.json`, `resumenes/AAAA-MM-DD.md`, `ejecuciones/` y `oauth.json`. No va a GitHub. |

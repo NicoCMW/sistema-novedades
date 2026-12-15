@@ -45,6 +45,8 @@ Con el conector puesto, se lo pides a tu Claude con tus palabras:
 - "Qué ha hecho esta noche?"
 - "Escríbeme un post con las tres mejores de hoy".
 
+Y si prefieres verlo, abre la dirección de tu servidor en el navegador (la misma del MCP, sin `/mcp`) y entra con tu clave: tienes tus novedades del día, por qué ha pasado cada una, tus fuentes y tus criterios.
+
 ## Ampliarlo
 
 Cada tarea nueva es esta misma pieza repetida. Piensa si el dato entra por buzón (rutina) o por timbre (webhook), y si se puede hacer sin ti o tienes que decidir tú. Después pídeselo a Claude. Las reglas que sigue están en `AGENTS.md`.

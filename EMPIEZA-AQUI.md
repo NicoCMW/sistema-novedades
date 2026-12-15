@@ -93,6 +93,7 @@ apt-get update && apt-get install -y caddy
 4. **Comprueba** que `curl https://<su dirección>/salud` devuelve `"mcp":true`.
 5. **Que conecte Claude.** Guíala: en Claude, Ajustes, Conectores, Añadir conector personalizado, nombre "Mis novedades" y URL `https://<su dirección>/mcp`. Al conectar se abre una página de su servidor: escribe la clave y pulsa Autorizar.
 6. Que lo pruebe en un chat nuevo: "qué novedades tengo hoy".
+7. **El panel.** Dile que también puede ver su sistema en el navegador: `https://<su dirección>/`, con la misma clave. Ahí están sus novedades de cada día, por qué ha pasado cada una, sus fuentes y sus criterios.
 
 ## 9. Despedida
 
@@ -100,5 +101,5 @@ Cuéntale en cuatro líneas:
 
 1. Qué hará el sistema cada día y a qué hora le llegará el aviso.
 2. Que su ordenador puede estar apagado.
-3. Que desde Claude, con el conector, puede ver sus novedades, buscarlas y cambiar sus fuentes y sus criterios hablando normal.
+3. Que desde Claude, con el conector, puede ver sus novedades, buscarlas y cambiar sus fuentes y sus criterios hablando normal, y que en `https://<su dirección>/` las ve en el navegador.
 4. Que para añadir otra pieza a su negocio se sigue la misma forma, y que las reglas están en `AGENTS.md`.
