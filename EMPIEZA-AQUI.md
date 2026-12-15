@@ -4,6 +4,12 @@ Vas a dejar este sistema funcionando en un servidor Ubuntu recién comprado (por
 
 Antes de empezar, lee `AGENTS.md`. Al terminar cada paso, cuéntale en una frase qué has hecho. Lo que solo puede decidir ella está marcado con **Pregúntale**.
 
+## 0. Entrar en el servidor
+
+Si tienes el plugin de Hostinger, úsalo: crea en su ordenador una llave SSH solo para esto (`ssh-keygen -t ed25519 -f ~/.ssh/novedades -N ""`) y pon la parte pública al configurar el VPS (o añádela después al servidor con el plugin). Así entras por SSH sin pedirle ninguna contraseña. Con otro proveedor, **pregúntale** cómo entrar.
+
+Los secretos (claves, tokens, el tema de ntfy) nunca se escriben en el chat. Si se los tienes que dar, cópialos a su portapapeles (`pbcopy` en Mac) y dile que los pegue donde toque.
+
 ## 1. Preparar el servidor
 
 Como root:
@@ -34,7 +40,7 @@ Si una prueba falla, para y cuéntale qué ha fallado antes de seguir.
 El filtro usa Claude con el plan de la persona, sin factura aparte.
 
 - **Pregúntale** si tiene plan de Claude (Pro o Max) o prefiere una clave de API.
-- Con plan: pídele que ejecute `claude setup-token` en su ordenador (se abre el navegador, inicia sesión y le da un código largo) y que te lo pegue. Guárdalo en `.env` como `CLAUDE_CODE_OAUTH_TOKEN`. No lo repitas en tus respuestas.
+- Con plan: en el servidor, como `sistema`, lanza `claude setup-token` dentro de `tmux` (para que siga vivo mientras ella inicia sesión). Saca el enlace que imprime y ábreselo en su navegador. Ella inicia sesión, le sale un código de un solo uso y te lo pega en el chat. Escríbelo en la sesión de tmux en cuanto llegue: si tarda, el comando se cierra y hay que relanzarlo. Saca el token que devuelve (`sk-ant-oat…`) directo a `.env` como `CLAUDE_CODE_OAUTH_TOKEN`, sin enseñarlo, y comprueba que `claude -p "di ok"` responde.
 - Con clave de API: guárdala en `.env` como `ANTHROPIC_API_KEY`.
 
 ## 4. Ajustes
@@ -42,7 +48,7 @@ El filtro usa Claude con el plan de la persona, sin factura aparte.
 Copia `.env.example` a `.env` y rellénalo:
 
 - **Pregúntale** a qué hora quiere el aviso (`HORA_NOVEDADES`, como `8` o `7:30`) y en qué zona horaria vive (`ZONA_HORARIA`, por ejemplo `Europe/Madrid`).
-- `NTFY_TEMA`: invéntate un nombre largo y difícil de adivinar (por ejemplo, `novedades-` y 16 letras al azar). Pídele que instale la app **ntfy** en el móvil y se suscriba a ese tema. Es por donde le llegan los avisos.
+- `NTFY_TEMA`: invéntate un nombre largo y difícil de adivinar (por ejemplo, `novedades-` y 16 letras al azar). Pídele que instale la app **ntfy** en el móvil y se suscriba a ese tema (pásaselo por el portapapeles). Es por donde le llegan los avisos.
 - `WEBHOOK_SECRETO`: genera una clave al azar (`openssl rand -hex 24`).
 - Deja `HTTP_HOST=127.0.0.1`. Desde fuera se llega por Caddy (paso 8).
 
@@ -89,7 +95,7 @@ apt-get update && apt-get install -y caddy
 ```
 
    Copia `deploy/Caddyfile` a `/etc/caddy/Caddyfile` con su dirección en lugar de `tu-dominio` y `systemctl reload caddy`. Si hay cortafuegos (`ufw status`), abre los puertos 80 y 443.
-3. **En `.env`:** `MCP_URL_PUBLICA=https://<su dirección>` y `MCP_CLAVE` con una clave al azar (`openssl rand -base64 18`). Dásela a la persona y dile que la guarde en su gestor de contraseñas: la escribirá una vez, al conectar Claude. Después `systemctl restart sistema-novedades`.
+3. **En `.env`:** `MCP_URL_PUBLICA=https://<su dirección>` y `MCP_CLAVE` con una clave al azar (`openssl rand -base64 18`). Pásasela por el portapapeles, sin escribirla en el chat, y dile que la guarde en su gestor de contraseñas: la usará al conectar Claude y para entrar en su página. Después `systemctl restart sistema-novedades`.
 4. **Comprueba** que `curl https://<su dirección>/salud` devuelve `"mcp":true`.
 5. **Que conecte Claude.** Guíala: en Claude, Ajustes, Conectores, Añadir conector personalizado, nombre "Mis novedades" y URL `https://<su dirección>/mcp`. Al conectar se abre una página de su servidor: escribe la clave y pulsa Autorizar.
 6. Que lo pruebe en un chat nuevo: "qué novedades tengo hoy".
